@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RUTA WANKA</title>
+    <meta name="description" content="Muévete mejor por Huancayo: qué combi tomar, tarifa justa de taxi, rutas alternas y tráfico en vivo en Calle Real, Av. Ferrocarril y Av. Huancavelica. Sin DNI ni placa." />
+    <meta name="theme-color" content="#1c1917" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ruta Wanka" />
+  </head>
+  <body>
+    <!-- ===== Barra superior ===== -->
+    <header class="barra">
+      <div class="marca">
+        <img src="/favicon.svg" alt="" width="30" height="30" />
+        <span>RUTA <b>WANKA</b></span>
+      </div>
+      <span id="indicador" class="indicador" role="status"></span>
+      <button id="btn-modo" class="btn-barra btn-modo" type="button" aria-haspopup="dialog" title="Cambiar de módulo">
+        <span id="modo-icono" aria-hidden="true">🧍</span><span id="modo-texto" class="texto-largo">Pasajero</span><span aria-hidden="true">▾</span>
+      </button>
+      <button id="btn-instalar" class="btn-barra" type="button" aria-label="Instalar la app" title="Instalar la app" hidden>
+        <span aria-hidden="true">⬇</span><span class="texto-largo">Instalar</span>
+      </button>
+      <button id="btn-panel" class="btn-barra" type="button" aria-controls="panel" aria-expanded="true">
+        <span aria-hidden="true">☰</span><span id="btn-panel-texto" class="texto-largo">Ocultar panel</span>
+      </button>
+    </header>
+
+    <main id="mapa" aria-label="Mapa de Huancayo"></main>
+
+    <!-- ===== Panel: lateral en PC, hoja inferior en celular ===== -->
+    <aside id="panel" class="panel" data-cubre-mapa aria-label="Panel de información">
+      <div class="panel-cabecera" id="panel-cabecera">
+        <div class="agarre" id="agarre" role="button" tabindex="0" aria-label="Expandir o contraer el panel"><span></span></div>
+        <div id="resumen" class="resumen" aria-label="Resumen del estado de los corredores"></div>
+        <nav class="pestanas" role="tablist" aria-label="Secciones">
+          <button role="tab" id="tab-viaje" aria-controls="sec-viaje" aria-selected="false" tabindex="-1"><span aria-hidden="true">🧭</span><span class="etiqueta-tab">Viajar</span></button>
+          <button role="tab" id="tab-lineas" aria-controls="sec-lineas" aria-selected="false" tabindex="-1"><span aria-hidden="true">🚌</span><span class="etiqueta-tab">Líneas</span></button>
+          <button role="tab" id="tab-estado" aria-controls="sec-estado" aria-selected="true"><span aria-hidden="true">🚦</span><span class="etiqueta-tab">Tránsito</span></button>
+          <button role="tab" id="tab-rutas" aria-controls="sec-rutas" aria-selected="false" tabindex="-1"><span aria-hidden="true">🔀</span><span class="etiqueta-tab">Rutas</span></button>
+          <button role="tab" id="tab-reportes" aria-controls="sec-reportes" aria-selected="false" tabindex="-1"><span aria-hidden="true">📋</span><span class="etiqueta-tab">Reportes</span></button>
+          <button role="tab" id="tab-info" aria-controls="sec-info" aria-selected="false" tabindex="-1"><span aria-hidden="true">ℹ️</span><span class="etiqueta-tab">Info</span></button>
+        </nav>
+      </div>
+
+      <div class="contenido" id="contenido">
+        <!-- Pasajero: Viajar (¿A dónde vas?) -->
+        <section id="sec-viaje" role="tabpanel" aria-labelledby="tab-viaje" hidden>
+          <h2 class="saludo" id="v-saludo">¿A dónde vas?</h2>
+          <form id="form-viaje" class="buscador" novalidate>
+            <div class="buscador-fila">
+              <i class="punto-o" aria-hidden="true"></i>
+              <label class="sr" for="v-origen">Desde</label>
+              <input id="v-origen" list="lugares" autocomplete="off" placeholder="Mi ubicación" />
+              <button type="button" class="btn-icono" data-v-gps title="Usar mi ubicación" aria-label="Usar mi ubicación como punto de partida">◎</button>
+              <button type="button" class="btn-icono" data-v-elegir="origen" title="Tocar en el mapa" aria-label="Elegir el punto de partida tocando el mapa">👆</button>
+            </div>
+            <div class="buscador-fila">
+              <i class="punto-d" aria-hidden="true"></i>
+              <label class="sr" for="v-destino">Hacia</label>
+              <input id="v-destino" list="lugares" autocomplete="off" placeholder="¿A dónde vas?" enterkeyhint="search" />
+              <button type="button" class="btn-icono" data-v-elegir="destino" title="Tocar en el mapa" aria-label="Elegir el destino tocando el mapa">👆</button>
+            </div>
+            <button type="submit" class="btn-principal">Ver cómo llegar</button>
+          </form>
+          <div id="v-frecuentes" class="frecuentes" role="group" aria-label="Destinos frecuentes"></div>
+          <div id="v-resultado" aria-live="polite"></div>
+        </section>
+
+        <!-- Líneas de combi (pasajero) / Mi línea (conductor de transporte público) -->
+        <section id="sec-lineas" role="tabpanel" aria-labelledby="tab-lineas" hidden>
+          <p id="lineas-intro" class="nota"></p>
+          <ul id="lista-lineas" class="lista-lineas"></ul>
+          <p class="nota">Recorridos <b>referenciales</b> sobre los 3 corredores, con paraderos cada ~450 m. Las rutas autorizadas de cada empresa se integrarán con la Municipalidad Provincial de Huancayo.</p>
+        </section>
+
+        <!-- Estado -->
+        <section id="sec-estado" role="tabpanel" aria-labelledby="tab-estado">
+          <div id="conductor-inicio" class="solo-conductor"></div>
+          <div id="hora-punta" class="tarjeta"></div>
+          <h2 class="subtitulo">Corredores ahora</h2>
+          <ul id="semaforos" class="semaforos"></ul>
+          <p class="nota">
+            Según reportes de los últimos 30 min.
+            <b class="c-verde">Verde</b>: sin reportes ·
+            <b class="c-amarillo">Amarillo</b>: algunos reportes ·
+            <b class="c-rojo">Rojo</b>: bloqueo o muchos reportes.
+          </p>
+          <p id="nota-datos" class="nota"></p>
+        </section>
+
+        <!-- Reportes -->
+        <section id="sec-reportes" role="tabpanel" aria-labelledby="tab-reportes" hidden>
+          <div class="filtros">
+            <div class="chips" role="group" aria-label="Filtrar por tipo">
+              <button type="button" class="chip" data-tipo="trafico" aria-pressed="true">🚗 Tráfico</button>
+              <button type="button" class="chip" data-tipo="accidente" aria-pressed="true">💥 Accidente</button>
+              <button type="button" class="chip" data-tipo="bloqueo" aria-pressed="true">🚧 Bloqueo</button>
+            </div>
+            <label class="campo">
+              <span>Corredor</span>
+              <select id="filtro-corredor">
+                <option value="todos">Todos los corredores</option>
+                <option value="Calle Real">Calle Real</option>
+                <option value="Av. Ferrocarril">Av. Ferrocarril</option>
+                <option value="Av. Huancavelica">Av. Huancavelica</option>
+                <option value="otras">Otras calles</option>
+              </select>
+            </label>
+          </div>
+          <p id="conteo" class="nota" aria-live="polite"></p>
+          <ul id="lista-reportes" class="lista"></ul>
+        </section>
+
+        <!-- Rutas -->
+        <section id="sec-rutas" role="tabpanel" aria-labelledby="tab-rutas" hidden>
+          <form id="form-ruta" class="form-ruta" novalidate>
+            <div class="campo-ruta">
+              <label for="origen"><i class="pin-mini a">A</i> ¿Desde dónde?</label>
+              <input id="origen" list="lugares" autocomplete="off" placeholder="Ej.: Plaza de la Constitución" />
+              <div class="acciones-campo">
+                <button type="button" class="btn-sec" data-gps="origen">◎ Usar mi ubicación</button>
+                <button type="button" class="btn-sec" data-elegir="origen">👆 Tocar en el mapa</button>
+              </div>
+            </div>
+            <button type="button" id="btn-intercambiar" class="btn-intercambiar" aria-label="Intercambiar origen y destino" title="Intercambiar">⇅</button>
+            <div class="campo-ruta">
+              <label for="destino"><i class="pin-mini b">B</i> ¿A dónde vas?</label>
+              <input id="destino" list="lugares" autocomplete="off" placeholder="Ej.: UNCP, Real Plaza, Mercado Modelo…" />
+              <div class="acciones-campo">
+                <button type="button" class="btn-sec" data-gps="destino">◎ Usar mi ubicación</button>
+                <button type="button" class="btn-sec" data-elegir="destino">👆 Tocar en el mapa</button>
+              </div>
+            </div>
+            <button type="submit" class="btn-principal">Buscar la ruta más rápida</button>
+          </form>
+          <datalist id="lugares"></datalist>
+          <div id="resultado-ruta" aria-live="polite"></div>
+        </section>
+
+        <!-- Info -->
+        <section id="sec-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+          <article class="tarjeta">
+            <h2>🧭 Dos módulos</h2>
+            <ul>
+              <li><b>🧍 Pasajero:</b> escribe a dónde vas y compara combi, taxi (con tarifa justa referencial) o caminar. Revisa líneas, paraderos y demoras.</li>
+              <li><b>🚗 Conductor:</b> estado de los corredores, rutas alternas, reportes y <b>modo manejo</b> con alertas por voz. Para combis y cústers, el estado de tu línea (tu ruta autorizada no cambia).</li>
+            </ul>
+            <p><button type="button" class="btn-sec" data-cambiar-modo>Cambiar de módulo</button></p>
+          </article>
+
+          <article class="tarjeta">
+            <h2>¿Cómo funciona?</h2>
+            <ol class="pasos-info">
+              <li>Toca <b>⚠ Reportar</b>.</li>
+              <li>Elige qué pasa: <b>tráfico</b>, <b>accidente</b> o <b>bloqueo</b>.</li>
+              <li>Toca <b>Enviar</b>. El lugar se toma de tu GPS; si no es exacto, toca el mapa.</li>
+            </ol>
+            <p>Los reportes se ven en el mapa durante 3 horas. El <b>semáforo</b> de cada corredor usa los reportes de los últimos 30 minutos.</p>
+            <p>Hora punta: <b>07:00–08:30</b>, <b>12:30–14:00</b> y <b>18:00–20:00</b>.</p>
+          </article>
+
+          <article class="tarjeta">
+            <h2>🔒 Privacidad</h2>
+            <ul>
+              <li><b>No pedimos DNI, placa, nombre, correo ni cuenta.</b></li>
+              <li>De cada reporte solo se guarda: tipo, punto en el mapa, avenida y hora.</li>
+              <li>Tu GPS se usa solo en tu celular para ubicar el reporte o la ruta. No guardamos tu recorrido.</li>
+              <li>Si eres pasajero o conductor (y qué manejas) se guarda solo en este celular.</li>
+              <li>Si buscas una dirección que no está en la lista, se consulta en OpenStreetMap.</li>
+            </ul>
+          </article>
+
+          <article class="tarjeta tarjeta-alerta">
+            <h2>🚫📱 Seguridad vial</h2>
+            <ul>
+              <li><b>No uses el celular mientras manejas.</b> Es peligroso y es una infracción de tránsito.</li>
+              <li>Pide a tu copiloto que reporte, o detente en un lugar seguro.</li>
+              <li>Respeta al peatón y los límites de velocidad.</li>
+              <li>Reporta solo lo que ves. Los reportes falsos confunden a todos.</li>
+            </ul>
+            <p class="emergencias">
+              Emergencias:
+              <a href="tel:105">🚓 105 Policía</a>
+              <a href="tel:116">🚒 116 Bomberos</a>
+              <a href="tel:106">🚑 106 SAMU</a>
+            </p>
+          </article>
+
+          <article class="tarjeta">
+            <h2>✉️ Contacto</h2>
+            <div id="contacto"></div>
+          </article>
+
+          <article class="tarjeta">
+            <h2>📲 Instalar la app</h2>
+            <p><b>Android:</b> botón <b>Instalar</b> arriba, o menú ⋮ → <i>Instalar aplicación</i>.<br />
+              <b>iPhone:</b> en Safari, toca <b>Compartir ⬆</b> → <i>Agregar a inicio</i>.</p>
+          </article>
+
+          <p class="nota creditos">RUTA WANKA · Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ===== Botón Reportar ===== -->
+    <button id="btn-reportar" class="btn-reportar" type="button"><span aria-hidden="true">⚠</span> Reportar</button>
+
+    <!-- ===== Panel de reporte: tipo → lugar → enviar ===== -->
+    <section id="hoja-reporte" class="hoja-reporte" data-cubre-mapa role="dialog" aria-labelledby="rep-titulo" hidden>
+      <div class="hoja-cabecera">
+        <h2 id="rep-titulo">Nuevo reporte</h2>
+        <button id="rep-cerrar" class="btn-cerrar" type="button" aria-label="Cancelar reporte">✕</button>
+      </div>
+
+      <div id="rep-formulario">
+        <ol class="pasos" aria-label="Pasos">
+          <li id="paso-tipo">1 · Tipo</li>
+          <li id="paso-lugar">2 · Lugar</li>
+          <li id="paso-enviar">3 · Enviar</li>
+        </ol>
+
+        <div class="tipos" role="group" aria-label="¿Qué pasa?">
+          <button type="button" class="tipo" data-tipo="trafico" aria-pressed="false"><span>🚗</span>Tráfico</button>
+          <button type="button" class="tipo" data-tipo="accidente" aria-pressed="false"><span>💥</span>Accidente</button>
+          <button type="button" class="tipo" data-tipo="bloqueo" aria-pressed="false"><span>🚧</span>Bloqueo</button>
+        </div>
+
+        <div class="lugar">
+          <p id="rep-lugar" class="lugar-texto"></p>
+          <p class="lugar-ayuda">¿No es exacto? <b>Toca el mapa</b> o arrastra el pin.
+            <button id="rep-gps" type="button" class="btn-enlace">◎ Usar mi GPS</button></p>
+        </div>
+
+        <button id="rep-enviar" type="button" class="btn-enviar" disabled>Elige qué pasa ↑</button>
+        <p class="nota-seguridad">🚫📱 Si vas manejando, detente en un lugar seguro antes de reportar.</p>
+      </div>
+
+      <div id="rep-confirmacion" class="confirmacion" hidden>
+        <div id="conf-icono" class="conf-icono" aria-hidden="true">✔</div>
+        <h3 id="conf-titulo">¡Reporte enviado!</h3>
+        <p id="conf-detalle" class="conf-detalle"></p>
+        <p id="conf-nota" class="nota"></p>
+        <button id="conf-listo" type="button" class="btn-enviar">Listo</button>
+      </div>
+    </section>
+
+    <!-- ===== Modo manejo (conductor): alertas por voz, sin tocar el celular ===== -->
+    <section id="manejo" class="manejo" data-cubre-mapa aria-label="Modo manejo" hidden>
+      <div id="mj-alerta" class="manejo-alerta" role="status" aria-live="assertive">Buscando tu ubicación…</div>
+      <p id="mj-via" class="manejo-via"></p>
+      <div class="manejo-datos">
+        <span id="mj-vel" class="manejo-vel">—</span>
+        <span id="mj-extra" class="manejo-extra"></span>
+      </div>
+      <div class="manejo-acciones">
+        <button id="mj-voz" type="button" class="btn-manejo" aria-pressed="true">🔊 Voz</button>
+        <button id="mj-simular" type="button" class="btn-manejo" hidden>▶ Simular recorrido</button>
+        <button id="mj-salir" type="button" class="btn-manejo salir">✕ Salir</button>
+      </div>
+      <p class="manejo-nota">🚫📱 No manipules el celular al volante: las alertas se leen en voz alta.</p>
+    </section>
+
+    <!-- ===== Bienvenida: elegir módulo ===== -->
+    <div id="bienvenida" class="bienvenida" role="dialog" aria-modal="true" aria-labelledby="bv-titulo" hidden>
+      <div class="bv-caja">
+        <div class="bv-marca"><img src="/favicon.svg" alt="" width="44" height="44" /><span>RUTA <b>WANKA</b></span></div>
+
+        <div id="bv-paso-rol">
+          <h1 id="bv-titulo">¿Cómo te mueves hoy por Huancayo?</h1>
+          <p class="bv-sub">Tráfico en vivo de Calle Real, Av. Ferrocarril y Av. Huancavelica. Gratis, sin cuenta, sin DNI ni placa.</p>
+          <div class="bv-opciones">
+            <button type="button" class="bv-rol" data-rol="pasajero">
+              <span class="bv-ilus" aria-hidden="true">🧍🚏</span>
+              <b>Soy pasajero</b>
+              <span>Qué combi tomar, paraderos, demoras y tarifa justa de taxi.</span>
+              <span class="bv-ir" aria-hidden="true">Empezar →</span>
+            </button>
+            <button type="button" class="bv-rol conductor" data-rol="conductor">
+              <span class="bv-ilus" aria-hidden="true">🚗💨</span>
+              <b>Soy conductor</b>
+              <span>Rutas alternas, alertas por voz y reportes en 3 toques.</span>
+              <span class="bv-ir" aria-hidden="true">Empezar →</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="bv-paso-perfil" hidden>
+          <button type="button" id="bv-volver" class="bv-volver">← Volver</button>
+          <h1 id="bv-titulo-perfil">¿Qué manejas?</h1>
+          <p class="bv-sub">Así te mostramos lo que más te sirve.</p>
+          <div id="bv-perfiles" class="bv-perfiles"></div>
+        </div>
+
+        <p class="bv-pie">🔒 Tu elección se guarda solo en este celular. Puedes cambiarla cuando quieras con el botón de arriba.</p>
+      </div>
+    </div>
+
+    <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

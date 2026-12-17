@@ -1,0 +1,22 @@
+{
+  "name": "ruta-wanka",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RUTA WANKA: reporta incidencias de tránsito en Huancayo en 3 toques",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build && node scripts/check-size.mjs",
+    "preview": "vite preview --host",
+    "icons": "node scripts/generate-icons.mjs",
+    "size": "node scripts/check-size.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
